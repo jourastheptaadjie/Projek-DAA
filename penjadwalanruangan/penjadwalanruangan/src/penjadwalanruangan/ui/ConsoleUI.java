@@ -136,15 +136,24 @@ public class ConsoleUI {
         if (hasil.getDaftarPenolakan().isEmpty()) {
             System.out.println("   - Tidak ada jadwal yang ditolak. Semua pengajuan dapat diakomodasi!");
         } else {
+            int maxDitolak = hasil.getDaftarPenolakan().stream()
+                    .mapToInt(item -> item.getDitolak().getNamaKegiatan().length())
+                    .max().orElse(24);
+            int maxBentrok = hasil.getDaftarPenolakan().stream()
+                    .mapToInt(item -> item.getBentrokDengan().getNamaKegiatan().length())
+                    .max().orElse(18);
+
+            String formatPenolakan = "   * [ID-%02d] %-" + maxDitolak + "s (%s-%s) -> Bentrok dengan [%-" + maxBentrok + "s] (%s-%s)%n";
+
             for (DetailPenolakan item : hasil.getDaftarPenolakan()) {
                 Pengajuan ditolak = item.getDitolak();
                 Pengajuan bentrok = item.getBentrokDengan();
-                System.out.printf("   * [ID-%02d] %-24s (%s-%s) -> Bentrok dengan [%s] (%s-%s)%n",
+                System.out.printf(formatPenolakan,
                         ditolak.getId(),
-                        potongTeks(ditolak.getNamaKegiatan(), 24),
+                        ditolak.getNamaKegiatan(),
                         ditolak.getMulai().format(TIME_FMT),
                         ditolak.getSelesai().format(TIME_FMT),
-                        potongTeks(bentrok.getNamaKegiatan(), 18),
+                        bentrok.getNamaKegiatan(),
                         bentrok.getMulai().format(TIME_FMT),
                         bentrok.getSelesai().format(TIME_FMT));
             }
@@ -152,17 +161,24 @@ public class ConsoleUI {
     }
 
     private void cetakTabelJadwal(List<Pengajuan> list) {
-        String garis = "+------+----------------------------+--------------------+---------+---------+---------+";
+        int lebarKegiatan = Math.max("Nama Kegiatan".length(),
+                list.stream().mapToInt(p -> p.getNamaKegiatan().length()).max().orElse(0));
+        int lebarPenyelenggara = Math.max("Penyelenggara".length(),
+                list.stream().mapToInt(p -> p.getPenyelenggara().length()).max().orElse(0));
+
+        String garis = "+------+" + "-".repeat(lebarKegiatan + 2) + "+" + "-".repeat(lebarPenyelenggara + 2) + "+---------+---------+---------+";
+        String formatHeader = "| %-4s | %-" + lebarKegiatan + "s | %-" + lebarPenyelenggara + "s | %-7s | %-7s | %-7s |%n";
+        String formatBaris  = "| %04d | %-" + lebarKegiatan + "s | %-" + lebarPenyelenggara + "s | %-7s | %-7s | %3d mnt |%n";
+
         System.out.println(garis);
-        System.out.printf("| %-4s | %-26s | %-18s | %-7s | %-7s | %-7s |%n",
-                "ID", "Nama Kegiatan", "Penyelenggara", "Mulai", "Selesai", "Durasi");
+        System.out.printf(formatHeader, "ID", "Nama Kegiatan", "Penyelenggara", "Mulai", "Selesai", "Durasi");
         System.out.println(garis);
 
         for (Pengajuan p : list) {
-            System.out.printf("| %04d | %-26s | %-18s | %-7s | %-7s | %3d mnt |%n",
+            System.out.printf(formatBaris,
                     p.getId(),
-                    potongTeks(p.getNamaKegiatan(), 26),
-                    potongTeks(p.getPenyelenggara(), 18),
+                    p.getNamaKegiatan(),
+                    p.getPenyelenggara(),
                     p.getMulai().format(TIME_FMT),
                     p.getSelesai().format(TIME_FMT),
                     p.getDurasiMenit());
@@ -303,11 +319,6 @@ public class ConsoleUI {
         daftarPengajuan.add(new Pengajuan(autoIncrementId++, "Rapat Persiapan Makrab", "Himpunan Mahasiswa", LocalTime.of(15, 30), LocalTime.of(17, 30)));
         daftarPengajuan.add(new Pengajuan(autoIncrementId++, "Pelatihan Public Speaking", "UKM English Club", LocalTime.of(17, 0), LocalTime.of(19, 0)));
         daftarPengajuan.add(new Pengajuan(autoIncrementId++, "Evaluasi Kegiatan Organisasi", "BEM Kampus", LocalTime.of(19, 0), LocalTime.of(21, 0)));
-    }
-
-    private String potongTeks(String teks, int maxPanjang) {
-        if (teks.length() <= maxPanjang) return teks;
-        return teks.substring(0, maxPanjang - 3) + "...";
     }
 
     private void tekanEnterUntukLanjut() {
