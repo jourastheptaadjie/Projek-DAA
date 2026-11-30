@@ -2,6 +2,13 @@
 
 Aplikasi berbasis terminal (CLI) menggunakan bahasa pemrograman Java untuk menyelesaikan permasalahan bentrok jadwal pemakaian satu ruangan (ruang rapat UKM / laboratorium komputer) dalam satu hari.
 
+## Disusun oleh
+
+- Ilham Arya Pratama L0125015
+- Kayana Humaira L0125019
+- Jourast Hepta Adjie L0125104
+- Rafi Akmal L0125124
+
 ## Struktur Proyek (VS Code Java Project)
 ```text
 penjadwalanruangan/
